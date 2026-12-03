@@ -9,3 +9,11 @@
 #
 # We recommend using the bang functions (`insert!`, `update!`
 # and so on) as they will fail if something goes wrong.
+
+alias CqrsSaga.Accounts.User
+
+CqrsSaga.Accounts.create_user(%User{
+  name: "Stefan",
+  email: "test@gmail.com",
+  password_digest: "12345"
+})
