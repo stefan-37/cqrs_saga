@@ -1,0 +1,35 @@
+defmodule CqrsSaga.Application do
+  # See https://elixir.hexdocs.pm/Application.html
+  # for more information on OTP Applications
+  @moduledoc false
+
+  use Application
+
+  @impl true
+  def start(_type, _args) do
+    children = [
+      CqrsSagaWeb.Telemetry,
+      CqrsSaga.Repo,
+      CqrsSaga.App,
+      {DNSCluster, query: Application.get_env(:cqrs_saga, :dns_cluster_query) || :ignore},
+      {Phoenix.PubSub, name: CqrsSaga.PubSub},
+      # Start a worker by calling: CqrsSaga.Worker.start_link(arg)
+      # {CqrsSaga.Worker, arg},
+      # Start to serve requests, typically the last entry
+      CqrsSagaWeb.Endpoint
+    ]
+
+    # See https://elixir.hexdocs.pm/Supervisor.html
+    # for other strategies and supported options
+    opts = [strategy: :one_for_one, name: CqrsSaga.Supervisor]
+    Supervisor.start_link(children, opts)
+  end
+
+  # Tell Phoenix to update the endpoint configuration
+  # whenever the application is updated.
+  @impl true
+  def config_change(changed, _new, removed) do
+    CqrsSagaWeb.Endpoint.config_change(changed, removed)
+    :ok
+  end
+end

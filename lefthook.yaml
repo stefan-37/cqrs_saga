@@ -1,0 +1,20 @@
+pre-commit:
+  commands:
+    format:
+      glob: "*.{ex,exs,heex}"
+      run: mix format --check-formatted {staged_files}
+    compile:
+      glob: "*.{ex,exs,heex}"
+      run: mix compile --warnings-as-errors
+    unused-deps:
+      glob: "{mix.exs,mix.lock}"
+      run: mix deps.unlock --check-unused
+
+pre-push:
+  commands:
+    format:
+      run: mix format --check-formatted
+    compile:
+      run: mix compile --warnings-as-errors
+    test:
+      run: mix test
