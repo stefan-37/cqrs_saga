@@ -75,5 +75,17 @@ defmodule CqrsSaga.Accounts.Handlers.WithdrawMoneyTest do
 
       assert updated.balance == 0
     end
+
+    test "forwards transaction_id onto the event", %{account: account} do
+      transaction_id = Ecto.UUID.generate()
+
+      command = %WithdrawMoney{
+        account_id: account.account_id,
+        amount: 200,
+        transaction_id: transaction_id
+      }
+
+      assert %{transaction_id: ^transaction_id} = Handler.handle(account, command)
+    end
   end
 end

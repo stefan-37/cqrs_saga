@@ -54,5 +54,17 @@ defmodule CqrsSaga.Accounts.Handlers.DepositMoneyTest do
                status: "opened"
              }
     end
+
+    test "forwards transaction_id onto the event", %{account: account} do
+      transaction_id = Ecto.UUID.generate()
+
+      command = %DepositMoney{
+        account_id: account.account_id,
+        balance: 500,
+        transaction_id: transaction_id
+      }
+
+      assert %{transaction_id: ^transaction_id} = Handler.handle(account, command)
+    end
   end
 end

@@ -28,7 +28,8 @@ defmodule CqrsSaga.Accounts.Handlers.WithdrawMoney do
   def handle(%Account{}, %WithdrawMoney{} = command) do
     %MoneyWithdrawn{
       account_id: command.account_id,
-      amount: command.amount
+      amount: command.amount,
+      transaction_id: command.transaction_id
     }
   end
 end

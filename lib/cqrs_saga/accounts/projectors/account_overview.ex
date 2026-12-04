@@ -1,4 +1,5 @@
 defmodule CqrsSaga.Accounts.Projectors.AccountOverview do
+  alias CqrsSaga.Accounts.Events.MoneyRefunded
   alias CqrsSaga.Accounts.Events.{AccountOpened, MoneyDeposited, MoneyWithdrawn}
   alias CqrsSaga.Accounts.Projections.AccountOverview
   alias CqrsSaga.Accounts.User
@@ -46,6 +47,16 @@ defmodule CqrsSaga.Accounts.Projectors.AccountOverview do
       :account_overview,
       from(a in AccountOverview, where: a.id == ^event.account_id),
       inc: [balance: -event.amount, transaction_count: 1],
+      set: [updated_at: DateTime.utc_now(:second)]
+    )
+  end)
+
+  project(%MoneyRefunded{} = event, _metadata, fn multi ->
+    Ecto.Multi.update_all(
+      multi,
+      :account_overview,
+      from(a in AccountOverview, where: a.id == ^event.account_id),
+      inc: [balance: event.amount],
       set: [updated_at: DateTime.utc_now(:second)]
     )
   end)
