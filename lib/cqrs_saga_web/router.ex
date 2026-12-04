@@ -28,6 +28,8 @@ defmodule CqrsSagaWeb.Router do
     resources "/accounts", AccountController, only: [:index, :show, :create]
     post "/accounts/:id/deposit", AccountController, :deposit
     post "/accounts/:id/withdraw", AccountController, :withdraw
+    post "/accounts/:id/transfer", AccountController, :transfer
+    resources "/transfers", TransferController, only: [:index, :show]
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

@@ -2,6 +2,7 @@ defmodule CqrsSaga.Application do
   # See https://elixir.hexdocs.pm/Application.html
   # for more information on OTP Applications
   @moduledoc false
+  alias CqrsSaga.Accounts.Projectors.TransferOverview
   alias CqrsSaga.Accounts.ProcessManagers.TransferMoney
   alias CqrsSaga.Accounts.Projectors.AccountOverview
 
@@ -9,19 +10,30 @@ defmodule CqrsSaga.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      CqrsSagaWeb.Telemetry,
-      CqrsSaga.Repo,
-      CqrsSaga.App,
-      AccountOverview,
-      TransferMoney,
-      {DNSCluster, query: Application.get_env(:cqrs_saga, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: CqrsSaga.PubSub},
-      # Start a worker by calling: CqrsSaga.Worker.start_link(arg)
-      # {CqrsSaga.Worker, arg},
-      # Start to serve requests, typically the last entry
-      CqrsSagaWeb.Endpoint
-    ]
+    projectors =
+      if Application.get_env(:cqrs_saga, :start_projectors, true) do
+        [AccountOverview, TransferOverview]
+      else
+        []
+      end
+
+    children =
+      [
+        CqrsSagaWeb.Telemetry,
+        CqrsSaga.Repo,
+        CqrsSaga.App,
+        TransferMoney,
+        {Task.Supervisor, name: CqrsSaga.TaskSupervisor}
+      ] ++
+        projectors ++
+        [
+          {DNSCluster, query: Application.get_env(:cqrs_saga, :dns_cluster_query) || :ignore},
+          {Phoenix.PubSub, name: CqrsSaga.PubSub},
+          # Start a worker by calling: CqrsSaga.Worker.start_link(arg)
+          # {CqrsSaga.Worker, arg},
+          # Start to serve requests, typically the last entry
+          CqrsSagaWeb.Endpoint
+        ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options

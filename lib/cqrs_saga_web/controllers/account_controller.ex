@@ -1,6 +1,7 @@
 defmodule CqrsSagaWeb.AccountController do
   use CqrsSagaWeb, :controller
 
+  alias CqrsSaga.Accounts.Commands.TransferMoney
   alias CqrsSaga.Accounts
   alias CqrsSaga.Accounts.Commands.WithdrawMoney
   alias CqrsSaga.Accounts.Commands.DepositMoney
@@ -88,6 +89,35 @@ defmodule CqrsSagaWeb.AccountController do
         conn
         |> put_status(:not_found)
         |> json(%{error: "account_not_found"})
+
+      {:error, reason} ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: to_string(reason)})
+    end
+  end
+
+  def transfer(
+        conn,
+        %{
+          "id" => account_id,
+          "to_account_id" => to_account_id,
+          "amount" => amount
+        } = params
+      ) do
+    transaction_id = Ecto.UUID.generate()
+
+    case App.dispatch(%TransferMoney{
+           transaction_id: transaction_id,
+           from_account_id: account_id,
+           to_account_id: to_account_id,
+           amount: amount,
+           webhook_url: params["webhook_url"]
+         }) do
+      :ok ->
+        conn
+        |> put_status(:accepted)
+        |> json(%{transaction_id: transaction_id})
 
       {:error, reason} ->
         conn

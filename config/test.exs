@@ -13,12 +13,13 @@ config :cqrs_saga, CqrsSaga.Repo,
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2
 
-config :cqrs_saga, CqrsSaga.EventStore,
-  username: "postgres",
-  password: "postgres",
-  database: "cqrs_saga_eventstore_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool_size: 10,
-  hostname: "localhost"
+config :cqrs_saga, CqrsSaga.App,
+  event_store: [
+    adapter: Commanded.EventStore.Adapters.InMemory,
+    serializer: Commanded.Serialization.JsonSerializer
+  ]
+
+config :cqrs_saga, :start_projectors, false
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.

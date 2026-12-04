@@ -13,12 +13,10 @@ defmodule CqrsSaga.Router do
 
   alias CqrsSaga.Accounts.Handlers
 
-  identify(Account, by: :account_id)
-
-  dispatch(OpenAccount, to: Handlers.OpenAccount, aggregate: Account)
-  dispatch(DepositMoney, to: Handlers.DepositMoney, aggregate: Account)
-  dispatch(WithdrawMoney, to: Handlers.WithdrawMoney, aggregate: Account)
-  dispatch(RefundMoney, to: Handlers.RefundMoney, aggregate: Account)
+  dispatch(OpenAccount, to: Handlers.OpenAccount, aggregate: Account, identity: :account_id)
+  dispatch(DepositMoney, to: Handlers.DepositMoney, aggregate: Account, identity: :account_id)
+  dispatch(WithdrawMoney, to: Handlers.WithdrawMoney, aggregate: Account, identity: :account_id)
+  dispatch(RefundMoney, to: Handlers.RefundMoney, aggregate: Account, identity: :account_id)
 
   dispatch(TransferMoney,
     to: Handlers.TransferMoney,

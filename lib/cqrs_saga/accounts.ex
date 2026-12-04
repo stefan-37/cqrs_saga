@@ -5,6 +5,7 @@ defmodule CqrsSaga.Accounts do
 
   import Ecto.Query, warn: false
   alias CqrsSaga.Accounts.Projections.AccountOverview
+  alias CqrsSaga.Accounts.Projections.TransferOverview
   alias CqrsSaga.Repo
 
   alias CqrsSaga.Accounts.User
@@ -31,6 +32,10 @@ defmodule CqrsSaga.Accounts do
     |> Repo.all()
   end
 
+  def list_transfer_overview do
+    Repo.all(TransferOverview)
+  end
+
   @doc """
   Gets a single user.
 
@@ -48,6 +53,10 @@ defmodule CqrsSaga.Accounts do
 
   def get_account_overview(id) do
     Repo.get(AccountOverview, id)
+  end
+
+  def get_transfer_overview(id) do
+    Repo.get(TransferOverview, id)
   end
 
   @doc """

@@ -43,7 +43,8 @@ defmodule CqrsSaga.Accounts.Handlers.TransferMoney do
       from_account_id: command.from_account_id,
       to_account_id: command.to_account_id,
       amount: command.amount,
-      transaction_id: command.transaction_id
+      transaction_id: command.transaction_id,
+      webhook_url: command.webhook_url
     }
   end
 end
