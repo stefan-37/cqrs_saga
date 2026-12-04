@@ -1,8 +1,9 @@
-defmodule CqrsSaga.Accounts.Aggregates.Account.WithdrawMoneyTest do
+defmodule CqrsSaga.Accounts.Handlers.WithdrawMoneyTest do
   use CqrsSaga.AggregateCase, async: true
 
   alias CqrsSaga.Accounts.Aggregates.Account
   alias CqrsSaga.Accounts.Commands.WithdrawMoney
+  alias CqrsSaga.Accounts.Handlers.WithdrawMoney, as: Handler
 
   describe "withdraw money" do
     setup [:opened_account]
@@ -14,7 +15,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.WithdrawMoneyTest do
           amount: unquote(bad_amount)
         }
 
-        assert {:error, :invalid_amount} = Account.execute(account, command)
+        assert {:error, :invalid_amount} = Handler.handle(account, command)
       end
     end
 
@@ -25,7 +26,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.WithdrawMoneyTest do
       }
 
       assert {:error, :account_not_available} =
-               Account.execute(%{account | status: "closed"}, command)
+               Handler.handle(%{account | status: "closed"}, command)
     end
 
     test "fails when account is not found" do
@@ -34,7 +35,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.WithdrawMoneyTest do
         amount: 500
       }
 
-      assert {:error, :account_not_found} = Account.execute(%Account{}, command)
+      assert {:error, :account_not_found} = Handler.handle(%Account{}, command)
     end
 
     test "fails when balance is insufficient", %{account: account} do
@@ -43,7 +44,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.WithdrawMoneyTest do
         amount: account.balance + 1
       }
 
-      assert {:error, :insufficient_balance} = Account.execute(account, command)
+      assert {:error, :insufficient_balance} = Handler.handle(account, command)
     end
 
     test "subtracts money from account", %{account: account} do
@@ -52,7 +53,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.WithdrawMoneyTest do
         amount: 400
       }
 
-      event = Account.execute(account, command)
+      event = Handler.handle(account, command)
       updated = Account.apply(account, event)
 
       assert updated == %Account{
@@ -69,7 +70,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.WithdrawMoneyTest do
         amount: account.balance
       }
 
-      event = Account.execute(account, command)
+      event = Handler.handle(account, command)
       updated = Account.apply(account, event)
 
       assert updated.balance == 0

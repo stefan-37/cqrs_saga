@@ -1,9 +1,10 @@
-defmodule CqrsSaga.Accounts.Aggregates.Account.OpenAccountTest do
+defmodule CqrsSaga.Accounts.Handlers.OpenAccountTest do
   use CqrsSaga.AggregateCase, async: true
 
   alias CqrsSaga.Accounts.Aggregates.Account
   alias CqrsSaga.Accounts.Commands.OpenAccount
   alias CqrsSaga.Accounts.Events.AccountOpened
+  alias CqrsSaga.Accounts.Handlers.OpenAccount, as: Handler
 
   describe "open account" do
     test "succeeds with a valid balance" do
@@ -13,7 +14,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.OpenAccountTest do
         initial_balance: 1000
       }
 
-      event = Account.execute(%Account{}, command)
+      event = Handler.handle(%Account{}, command)
       account = Account.apply(%Account{}, event)
 
       assert account == %Account{
@@ -31,7 +32,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.OpenAccountTest do
         initial_balance: 0
       }
 
-      assert %AccountOpened{initial_balance: 0} = Account.execute(%Account{}, command)
+      assert %AccountOpened{initial_balance: 0} = Handler.handle(%Account{}, command)
     end
 
     for bad_balance <- [-1000, "1000"] do
@@ -42,7 +43,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.OpenAccountTest do
           initial_balance: unquote(bad_balance)
         }
 
-        assert {:error, :invalid_initial_balance} = Account.execute(%Account{}, command)
+        assert {:error, :invalid_initial_balance} = Handler.handle(%Account{}, command)
       end
     end
 
@@ -55,7 +56,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.OpenAccountTest do
         initial_balance: 1000
       }
 
-      assert {:error, :account_already_opened} = Account.execute(account, command)
+      assert {:error, :account_already_opened} = Handler.handle(account, command)
     end
   end
 end

@@ -1,8 +1,9 @@
-defmodule CqrsSaga.Accounts.Aggregates.Account.DepositMoneyTest do
+defmodule CqrsSaga.Accounts.Handlers.DepositMoneyTest do
   use CqrsSaga.AggregateCase, async: true
 
   alias CqrsSaga.Accounts.Aggregates.Account
   alias CqrsSaga.Accounts.Commands.DepositMoney
+  alias CqrsSaga.Accounts.Handlers.DepositMoney, as: Handler
 
   describe "deposit money" do
     setup [:opened_account]
@@ -14,7 +15,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.DepositMoneyTest do
           balance: unquote(bad_amount)
         }
 
-        assert {:error, :invalid_balance} = Account.execute(account, command)
+        assert {:error, :invalid_balance} = Handler.handle(account, command)
       end
     end
 
@@ -25,7 +26,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.DepositMoneyTest do
       }
 
       assert {:error, :account_not_available} =
-               Account.execute(%{account | status: "closed"}, command)
+               Handler.handle(%{account | status: "closed"}, command)
     end
 
     test "fails when account is not found" do
@@ -34,7 +35,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.DepositMoneyTest do
         balance: 1000
       }
 
-      assert {:error, :account_not_found} = Account.execute(%Account{}, command)
+      assert {:error, :account_not_found} = Handler.handle(%Account{}, command)
     end
 
     test "adds money to account", %{account: account} do
@@ -43,7 +44,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account.DepositMoneyTest do
         balance: 1000
       }
 
-      event = Account.execute(account, command)
+      event = Handler.handle(account, command)
       updated = Account.apply(account, event)
 
       assert updated == %Account{

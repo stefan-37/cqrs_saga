@@ -1,7 +1,13 @@
 defmodule CqrsSaga.Router do
-  alias CqrsSaga.Accounts.Commands.{WithdrawMoney, OpenAccount, DepositMoney}
-  alias CqrsSaga.Accounts.Aggregates.Account
   use Commanded.Commands.Router
 
-  dispatch([OpenAccount, DepositMoney, WithdrawMoney], to: Account, identity: :account_id)
+  alias CqrsSaga.Accounts.Aggregates.Account
+  alias CqrsSaga.Accounts.Commands.{DepositMoney, OpenAccount, WithdrawMoney}
+  alias CqrsSaga.Accounts.Handlers
+
+  identify(Account, by: :account_id)
+
+  dispatch(OpenAccount, to: Handlers.OpenAccount, aggregate: Account)
+  dispatch(DepositMoney, to: Handlers.DepositMoney, aggregate: Account)
+  dispatch(WithdrawMoney, to: Handlers.WithdrawMoney, aggregate: Account)
 end
