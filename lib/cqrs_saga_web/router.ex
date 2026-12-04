@@ -25,6 +25,9 @@ defmodule CqrsSagaWeb.Router do
     pipe_through :api
 
     resources "/users", UserController, except: [:new, :edit]
+    resources "/accounts", AccountController, only: [:index, :show, :create]
+    post "/accounts/:id/deposit", AccountController, :deposit
+    post "/accounts/:id/withdraw", AccountController, :withdraw
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

@@ -2,6 +2,7 @@ defmodule CqrsSaga.Application do
   # See https://elixir.hexdocs.pm/Application.html
   # for more information on OTP Applications
   @moduledoc false
+  alias CqrsSaga.Accounts.Projectors.AccountOverview
 
   use Application
 
@@ -11,6 +12,7 @@ defmodule CqrsSaga.Application do
       CqrsSagaWeb.Telemetry,
       CqrsSaga.Repo,
       CqrsSaga.App,
+      AccountOverview,
       {DNSCluster, query: Application.get_env(:cqrs_saga, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: CqrsSaga.PubSub},
       # Start a worker by calling: CqrsSaga.Worker.start_link(arg)
