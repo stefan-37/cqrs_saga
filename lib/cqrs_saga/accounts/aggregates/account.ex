@@ -1,6 +1,7 @@
 defmodule CqrsSaga.Accounts.Aggregates.Account do
   defstruct [:account_id, :user_id, :balance, :status]
 
+  alias CqrsSaga.Accounts.Events.MoneyTransferred
   alias CqrsSaga.Accounts.Events.MoneyRefunded
   alias __MODULE__, as: Account
   alias CqrsSaga.Accounts.Events.{AccountOpened, MoneyDeposited, MoneyWithdrawn}
@@ -35,4 +36,6 @@ defmodule CqrsSaga.Accounts.Aggregates.Account do
       | balance: account.balance + event.amount
     }
   end
+
+  def apply(%Account{} = account, %MoneyTransferred{}), do: account
 end
