@@ -1,4 +1,5 @@
 defmodule CqrsSaga.Accounts.Projectors.TransferOverview do
+  alias CqrsSaga.Repo
   alias CqrsSaga.Accounts.Events.{MoneyDeposited, MoneyTransferred, TransferFailed}
   alias CqrsSaga.Accounts.Projections.TransferOverview
 
@@ -51,26 +52,45 @@ defmodule CqrsSaga.Accounts.Projectors.TransferOverview do
   end)
 
   @impl Commanded.Projections.Ecto
-  def after_update(%MoneyDeposited{transaction_id: tx_id}, _metadata, %{
+  def after_update(%MoneyDeposited{transaction_id: tx_id}, metadata, %{
         transfer_overview: {1, [%TransferOverview{webhook_url: url}]}
       })
       when is_binary(tx_id) and is_binary(url) do
-    notify_webhook(url, tx_id)
+    notify_webhook(url, metadata, tx_id)
   end
 
-  def after_update(%TransferFailed{transfer_id: tx_id}, _metadata, %{
+  def after_update(%TransferFailed{transfer_id: tx_id}, metadata, %{
         transfer_overview: {1, [%TransferOverview{webhook_url: url}]}
       })
       when is_binary(tx_id) and is_binary(url) do
-    notify_webhook(url, tx_id)
+    notify_webhook(url, metadata, tx_id)
   end
 
   def after_update(_event, _metadata, _changes), do: :ok
 
-  defp notify_webhook(url, tx_id) do
-    Task.Supervisor.start_child(CqrsSaga.TaskSupervisor, fn ->
-      Req.post(url, json: %{transaction_id: tx_id, status_url: "/api/transfers/#{tx_id}"})
-    end)
+  defp notify_webhook(url, %{created_at: created_at}, tx_id) do
+    if DateTime.diff(DateTime.utc_now(), created_at, :second) < 60 do
+      Task.Supervisor.start_child(CqrsSaga.TaskSupervisor, fn ->
+        Req.post(url, json: %{transaction_id: tx_id, status_url: "/api/transfers/#{tx_id}"})
+      end)
+    end
+
+    :ok
+  end
+
+  @impl Commanded.Event.Handler
+  def before_reset do
+    {:ok, :reset} =
+      Repo.transact(fn ->
+        Repo.delete_all(TransferOverview)
+
+        Repo.delete_all(
+          from t in "projection_versions",
+            where: t.projection_name == "Accounts.Projectors.TransferOverview"
+        )
+
+        {:ok, :reset}
+      end)
 
     :ok
   end

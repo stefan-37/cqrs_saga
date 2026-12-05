@@ -1,4 +1,5 @@
 defmodule CqrsSaga.Accounts.Projectors.AccountOverview do
+  alias CqrsSaga.Repo
   alias CqrsSaga.Accounts.Events.MoneyRefunded
   alias CqrsSaga.Accounts.Events.{AccountOpened, MoneyDeposited, MoneyWithdrawn}
   alias CqrsSaga.Accounts.Projections.AccountOverview
@@ -60,4 +61,21 @@ defmodule CqrsSaga.Accounts.Projectors.AccountOverview do
       set: [updated_at: DateTime.utc_now(:second)]
     )
   end)
+
+  @impl Commanded.Event.Handler
+  def before_reset do
+    {:ok, :reset} =
+      Repo.transact(fn ->
+        Repo.delete_all(AccountOverview)
+
+        Repo.delete_all(
+          from t in "projection_versions",
+            where: t.projection_name == "Accounts.Projectors.AccountOverview"
+        )
+
+        {:ok, :reset}
+      end)
+
+    :ok
+  end
 end
