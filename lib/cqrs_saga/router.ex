@@ -1,7 +1,7 @@
 defmodule CqrsSaga.Router do
   use Commanded.Commands.Router
 
-  alias CqrsSaga.Accounts.Aggregates.Account
+  alias CqrsSaga.Accounts.Aggregates.{Transfer, Account}
 
   alias CqrsSaga.Accounts.Commands.{
     DepositMoney,
@@ -20,7 +20,7 @@ defmodule CqrsSaga.Router do
 
   dispatch(TransferMoney,
     to: Handlers.TransferMoney,
-    aggregate: Account,
-    identity: :from_account_id
+    aggregate: Transfer,
+    identity: :transaction_id
   )
 end

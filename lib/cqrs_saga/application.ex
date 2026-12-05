@@ -20,6 +20,8 @@ defmodule CqrsSaga.Application do
     children =
       [
         CqrsSagaWeb.Telemetry,
+        {Redix,
+         {Application.get_env(:cqrs_saga, :redis_url, "redis://localhost:6379"), [name: :redix]}},
         CqrsSaga.Repo,
         CqrsSaga.App,
         TransferMoney,

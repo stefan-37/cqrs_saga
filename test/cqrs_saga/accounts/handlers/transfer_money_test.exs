@@ -1,115 +1,54 @@
 defmodule CqrsSaga.Accounts.Handlers.TransferMoneyTest do
   use CqrsSaga.AggregateCase, async: true
 
-  alias CqrsSaga.Accounts.Aggregates.Account
-  alias CqrsSaga.Accounts.Commands.TransferMoney
+  alias CqrsSaga.Accounts.Aggregates.Transfer
   alias CqrsSaga.Accounts.Events.MoneyTransferred
   alias CqrsSaga.Accounts.Handlers.TransferMoney, as: Handler
 
   describe "transfer money" do
-    setup [:opened_account]
+    setup [:transfer_command]
 
-    test "fails when sender account is not found" do
-      command = %TransferMoney{
-        from_account_id: Ecto.UUID.generate(),
-        to_account_id: Ecto.UUID.generate(),
-        amount: 500,
-        transaction_id: Ecto.UUID.generate()
-      }
-
-      assert {:error, :account_not_found} = Handler.handle(%Account{}, command)
+    test "fails when receiver is nil", %{command: command} do
+      assert {:error, :invalid_receiver} =
+               Handler.handle(%Transfer{}, %{command | to_account_id: nil})
     end
 
-    test "fails when receiver is nil", %{account: account} do
-      command = %TransferMoney{
-        from_account_id: account.account_id,
-        to_account_id: nil,
-        amount: 500,
-        transaction_id: Ecto.UUID.generate()
-      }
+    test "fails when transferring to the same account", %{command: command} do
+      command = %{command | to_account_id: command.from_account_id}
 
-      assert {:error, :invalid_receiver} = Handler.handle(account, command)
-    end
-
-    test "fails when sender does not match aggregate", %{account: account} do
-      command = %TransferMoney{
-        from_account_id: Ecto.UUID.generate(),
-        to_account_id: Ecto.UUID.generate(),
-        amount: 500,
-        transaction_id: Ecto.UUID.generate()
-      }
-
-      assert {:error, :invalid_sender} = Handler.handle(account, command)
-    end
-
-    test "fails when transferring to the same account", %{account: account} do
-      command = %TransferMoney{
-        from_account_id: account.account_id,
-        to_account_id: account.account_id,
-        amount: 500,
-        transaction_id: Ecto.UUID.generate()
-      }
-
-      assert {:error, :invalid_transfer} = Handler.handle(account, command)
-    end
-
-    test "fails when account is not opened", %{account: account} do
-      command = %TransferMoney{
-        from_account_id: account.account_id,
-        to_account_id: Ecto.UUID.generate(),
-        amount: 500,
-        transaction_id: Ecto.UUID.generate()
-      }
-
-      assert {:error, :account_not_available} =
-               Handler.handle(%{account | status: "closed"}, command)
+      assert {:error, :invalid_transfer} = Handler.handle(%Transfer{}, command)
     end
 
     for bad_amount <- [-1000, 0, "1000"] do
-      test "fails when amount is #{inspect(bad_amount)}", %{account: account} do
-        command = %TransferMoney{
-          from_account_id: account.account_id,
-          to_account_id: Ecto.UUID.generate(),
-          amount: unquote(bad_amount),
-          transaction_id: Ecto.UUID.generate()
-        }
+      test "fails when amount is #{inspect(bad_amount)}", %{command: command} do
+        command = %{command | amount: unquote(bad_amount)}
 
-        assert {:error, :invalid_amount} = Handler.handle(account, command)
+        assert {:error, :invalid_amount} = Handler.handle(%Transfer{}, command)
       end
     end
 
-    test "fails when balance is insufficient", %{account: account} do
-      command = %TransferMoney{
-        from_account_id: account.account_id,
-        to_account_id: Ecto.UUID.generate(),
-        amount: account.balance + 1,
-        transaction_id: Ecto.UUID.generate()
-      }
-
-      assert {:error, :insufficient_balance} = Handler.handle(account, command)
+    test "emits MoneyTransferred for a new transfer", %{command: command} do
+      assert Handler.handle(%Transfer{}, command) == %MoneyTransferred{
+               from_account_id: command.from_account_id,
+               to_account_id: command.to_account_id,
+               amount: command.amount,
+               transaction_id: command.transaction_id,
+               webhook_url: command.webhook_url,
+               idempotency_key: command.idempotency_key
+             }
     end
 
-    test "emits MoneyTransferred without changing balance yet", %{account: account} do
-      to_account_id = Ecto.UUID.generate()
-      transaction_id = Ecto.UUID.generate()
+    test "MoneyTransferred initiates the transfer", %{command: command} do
+      transfer = evolve(%Transfer{}, [Handler.handle(%Transfer{}, command)])
 
-      command = %TransferMoney{
-        from_account_id: account.account_id,
-        to_account_id: to_account_id,
-        amount: 400,
-        transaction_id: transaction_id
-      }
-
-      event = Handler.handle(account, command)
-
-      assert event == %MoneyTransferred{
-               from_account_id: account.account_id,
-               to_account_id: to_account_id,
-               amount: 400,
-               transaction_id: transaction_id
+      assert transfer == %Transfer{
+               from_account_id: command.from_account_id,
+               to_account_id: command.to_account_id,
+               amount: command.amount,
+               transaction_id: command.transaction_id,
+               status: "initiated",
+               idempotency_key: command.idempotency_key
              }
-
-      assert Account.apply(account, event) == account
     end
   end
 end

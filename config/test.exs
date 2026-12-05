@@ -20,6 +20,7 @@ config :cqrs_saga, CqrsSaga.App,
   ]
 
 config :cqrs_saga, :start_projectors, false
+config :cqrs_saga, :redis_url, "redis://localhost:6379/1"
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.

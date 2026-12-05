@@ -6,6 +6,7 @@ defmodule CqrsSaga.AggregateCase do
   use ExUnit.CaseTemplate
 
   alias CqrsSaga.Accounts.Aggregates.Account
+  alias CqrsSaga.Accounts.Commands.TransferMoney
   alias CqrsSaga.Accounts.Events.AccountOpened
 
   using do
@@ -29,5 +30,18 @@ defmodule CqrsSaga.AggregateCase do
       ])
 
     %{account: account}
+  end
+
+  def transfer_command(_context \\ %{}) do
+    command = %TransferMoney{
+      from_account_id: Ecto.UUID.generate(),
+      to_account_id: Ecto.UUID.generate(),
+      amount: 400,
+      transaction_id: Ecto.UUID.generate(),
+      webhook_url: "https://example.com/hook",
+      idempotency_key: Ecto.UUID.generate()
+    }
+
+    %{command: command}
   end
 end

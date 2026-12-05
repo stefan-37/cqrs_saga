@@ -1,6 +1,7 @@
 defmodule CqrsSagaWeb.AccountController do
   use CqrsSagaWeb, :controller
 
+  alias CqrsSaga.Idempotency
   alias CqrsSaga.Accounts.Commands.TransferMoney
   alias CqrsSaga.Accounts
   alias CqrsSaga.Accounts.Commands.WithdrawMoney
@@ -102,27 +103,44 @@ defmodule CqrsSagaWeb.AccountController do
         %{
           "id" => account_id,
           "to_account_id" => to_account_id,
-          "amount" => amount
+          "amount" => amount,
+          "idempotency_key" => idempotency_key
         } = params
       ) do
     transaction_id = Ecto.UUID.generate()
 
-    case App.dispatch(%TransferMoney{
-           transaction_id: transaction_id,
-           from_account_id: account_id,
-           to_account_id: to_account_id,
-           amount: amount,
-           webhook_url: params["webhook_url"]
-         }) do
-      :ok ->
+    case Idempotency.reserve(account_id, idempotency_key, transaction_id) do
+      {:exists, existing_id} ->
         conn
-        |> put_status(:accepted)
-        |> json(%{transaction_id: transaction_id})
+        |> put_status(:ok)
+        |> json(%{message: "Transfer already processed", transaction_id: existing_id})
 
       {:error, reason} ->
         conn
         |> put_status(:bad_request)
-        |> json(%{error: to_string(reason)})
+        |> json(%{error: inspect(reason)})
+
+      :ok ->
+        case App.dispatch(%TransferMoney{
+               transaction_id: transaction_id,
+               from_account_id: account_id,
+               to_account_id: to_account_id,
+               amount: amount,
+               webhook_url: params["webhook_url"],
+               idempotency_key: idempotency_key
+             }) do
+          :ok ->
+            conn
+            |> put_status(:accepted)
+            |> json(%{transaction_id: transaction_id})
+
+          {:error, reason} ->
+            Idempotency.release(account_id, idempotency_key)
+
+            conn
+            |> put_status(:bad_request)
+            |> json(%{error: to_string(reason)})
+        end
     end
   end
 end
