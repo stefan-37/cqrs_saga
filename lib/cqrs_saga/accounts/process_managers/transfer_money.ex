@@ -29,7 +29,7 @@ defmodule CqrsSaga.Accounts.ProcessManagers.TransferMoney do
   def handle(%__MODULE__{} = pm, %MoneyWithdrawn{}) do
     %DepositMoney{
       account_id: pm.to_account_id,
-      balance: pm.amount,
+      amount: pm.amount,
       transaction_id: pm.transaction_id
     }
   end

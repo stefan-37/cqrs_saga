@@ -55,7 +55,7 @@ defmodule CqrsSaga.Accounts.ProcessManagers.TransferMoneyIntegrationTest do
         &(&1.transaction_id == tx_id),
         fn event ->
           assert event.account_id == to_id
-          assert event.balance == 300
+          assert event.amount == 300
         end
       )
 

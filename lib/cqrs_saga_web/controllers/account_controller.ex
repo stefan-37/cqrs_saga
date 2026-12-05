@@ -60,7 +60,7 @@ defmodule CqrsSagaWeb.AccountController do
   end
 
   def deposit(conn, %{"id" => account_id, "amount" => amount}) do
-    case App.dispatch(%DepositMoney{account_id: account_id, balance: amount}) do
+    case App.dispatch(%DepositMoney{account_id: account_id, amount: amount}) do
       :ok ->
         conn
         |> put_status(:ok)

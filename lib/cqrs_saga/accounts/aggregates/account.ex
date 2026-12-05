@@ -19,7 +19,7 @@ defmodule CqrsSaga.Accounts.Aggregates.Account do
   def apply(%Account{} = account, %MoneyDeposited{} = event) do
     %Account{
       account
-      | balance: account.balance + event.balance
+      | balance: account.balance + event.amount
     }
   end
 

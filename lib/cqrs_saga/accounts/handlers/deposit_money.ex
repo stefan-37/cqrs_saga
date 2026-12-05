@@ -10,9 +10,9 @@ defmodule CqrsSaga.Accounts.Handlers.DepositMoney do
     {:error, :account_not_found}
   end
 
-  def handle(%Account{}, %DepositMoney{balance: balance})
-      when not is_integer(balance) or balance <= 0 do
-    {:error, :invalid_balance}
+  def handle(%Account{}, %DepositMoney{amount: amount})
+      when not is_integer(amount) or amount <= 0 do
+    {:error, :invalid_amount}
   end
 
   def handle(%Account{status: status}, %DepositMoney{})
@@ -23,7 +23,7 @@ defmodule CqrsSaga.Accounts.Handlers.DepositMoney do
   def handle(%Account{}, %DepositMoney{} = command) do
     %MoneyDeposited{
       account_id: command.account_id,
-      balance: command.balance,
+      amount: command.amount,
       transaction_id: command.transaction_id
     }
   end

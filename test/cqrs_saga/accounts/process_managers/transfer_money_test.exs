@@ -50,7 +50,7 @@ defmodule CqrsSaga.Accounts.ProcessManagers.TransferMoneyTest do
       withdrawn = %MoneyWithdrawn{account_id: from_id, amount: 300, transaction_id: tx_id}
       pm = TransferMoney.apply(pm, withdrawn)
 
-      assert %DepositMoney{account_id: ^to_id, balance: 300, transaction_id: ^tx_id} =
+      assert %DepositMoney{account_id: ^to_id, amount: 300, transaction_id: ^tx_id} =
                TransferMoney.handle(pm, withdrawn)
     end
   end
@@ -80,7 +80,7 @@ defmodule CqrsSaga.Accounts.ProcessManagers.TransferMoneyTest do
         status: :withdrawn
       }
 
-      failed_cmd = %DepositMoney{account_id: to_id, balance: 300, transaction_id: tx_id}
+      failed_cmd = %DepositMoney{account_id: to_id, amount: 300, transaction_id: tx_id}
       ctx = %FailureContext{process_manager_state: pm}
 
       assert {:continue,

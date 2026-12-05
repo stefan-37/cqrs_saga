@@ -36,7 +36,7 @@ defmodule CqrsSaga.Accounts.Projectors.AccountOverview do
       multi,
       :accout_overview,
       from(a in AccountOverview, where: a.id == ^event.account_id),
-      inc: [balance: event.balance, transaction_count: 1],
+      inc: [balance: event.amount, transaction_count: 1],
       set: [updated_at: DateTime.utc_now(:second)]
     )
   end)

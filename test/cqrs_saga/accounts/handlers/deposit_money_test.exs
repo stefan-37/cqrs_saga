@@ -12,17 +12,17 @@ defmodule CqrsSaga.Accounts.Handlers.DepositMoneyTest do
       test "fails when amount is #{inspect(bad_amount)}", %{account: account} do
         command = %DepositMoney{
           account_id: account.account_id,
-          balance: unquote(bad_amount)
+          amount: unquote(bad_amount)
         }
 
-        assert {:error, :invalid_balance} = Handler.handle(account, command)
+        assert {:error, :invalid_amount} = Handler.handle(account, command)
       end
     end
 
     test "fails when status is not opened", %{account: account} do
       command = %DepositMoney{
         account_id: account.account_id,
-        balance: 1000
+        amount: 1000
       }
 
       assert {:error, :account_not_available} =
@@ -32,7 +32,7 @@ defmodule CqrsSaga.Accounts.Handlers.DepositMoneyTest do
     test "fails when account is not found" do
       command = %DepositMoney{
         account_id: Ecto.UUID.generate(),
-        balance: 1000
+        amount: 1000
       }
 
       assert {:error, :account_not_found} = Handler.handle(%Account{}, command)
@@ -41,7 +41,7 @@ defmodule CqrsSaga.Accounts.Handlers.DepositMoneyTest do
     test "adds money to account", %{account: account} do
       command = %DepositMoney{
         account_id: account.account_id,
-        balance: 1000
+        amount: 1000
       }
 
       event = Handler.handle(account, command)
@@ -50,7 +50,7 @@ defmodule CqrsSaga.Accounts.Handlers.DepositMoneyTest do
       assert updated == %Account{
                account_id: account.account_id,
                user_id: account.user_id,
-               balance: account.balance + command.balance,
+               balance: account.balance + command.amount,
                status: "opened"
              }
     end
@@ -60,7 +60,7 @@ defmodule CqrsSaga.Accounts.Handlers.DepositMoneyTest do
 
       command = %DepositMoney{
         account_id: account.account_id,
-        balance: 500,
+        amount: 500,
         transaction_id: transaction_id
       }
 

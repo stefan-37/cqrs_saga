@@ -1,4 +1,4 @@
 defmodule CqrsSaga.Accounts.Events.MoneyDeposited do
-  @derive Jason.Encoder
-  defstruct [:account_id, :balance, :transaction_id]
+  @derive {Jason.Encoder, except: [:balance]}
+  defstruct [:account_id, :balance, :amount, :transaction_id]
 end
