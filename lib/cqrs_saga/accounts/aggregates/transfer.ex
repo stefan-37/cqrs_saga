@@ -1,4 +1,5 @@
 defmodule CqrsSaga.Accounts.Aggregates.Transfer do
+  alias CqrsSaga.Accounts.Events.TransferFailed
   alias CqrsSaga.Accounts.Events.MoneyTransferred
   alias CqrsSaga.Accounts.Aggregates.Transfer
 
@@ -20,6 +21,13 @@ defmodule CqrsSaga.Accounts.Aggregates.Transfer do
         status: "initiated",
         transaction_id: event.transaction_id,
         idempotency_key: event.idempotency_key
+    }
+  end
+
+  def apply(%Transfer{} = transfer, %TransferFailed{}) do
+    %Transfer{
+      transfer
+      | status: "failed"
     }
   end
 end
