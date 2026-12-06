@@ -35,7 +35,7 @@ defmodule CqrsSaga.Accounts.Projectors.AccountOverview do
   project(%MoneyDeposited{} = event, _metadata, fn multi ->
     Ecto.Multi.update_all(
       multi,
-      :accout_overview,
+      :account_overview,
       from(a in AccountOverview, where: a.id == ^event.account_id),
       inc: [balance: event.amount, transaction_count: 1],
       set: [updated_at: DateTime.utc_now(:second)]
