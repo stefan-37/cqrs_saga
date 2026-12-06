@@ -143,4 +143,12 @@ defmodule CqrsSagaWeb.AccountController do
         end
     end
   end
+
+  def transactions(conn, %{"id" => account_id}) do
+    transactions = Accounts.get_transaction_ledger(account_id)
+
+    conn
+    |> put_status(:ok)
+    |> render(:transactions, transactions: transactions)
+  end
 end

@@ -4,6 +4,7 @@ defmodule CqrsSaga.Accounts do
   """
 
   import Ecto.Query, warn: false
+  alias CqrsSaga.Accounts.Projections.TransactionLedger
   alias CqrsSaga.Accounts.Projections.AccountOverview
   alias CqrsSaga.Accounts.Projections.TransferOverview
   alias CqrsSaga.Repo
@@ -57,6 +58,11 @@ defmodule CqrsSaga.Accounts do
 
   def get_transfer_overview(id) do
     Repo.get(TransferOverview, id)
+  end
+
+  def get_transaction_ledger(id) do
+    from(a in TransactionLedger, where: a.account_id == ^id, order_by: [asc: a.inserted_at])
+    |> Repo.all()
   end
 
   @doc """

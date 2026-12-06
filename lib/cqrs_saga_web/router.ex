@@ -26,6 +26,7 @@ defmodule CqrsSagaWeb.Router do
 
     resources "/users", UserController, except: [:new, :edit]
     resources "/accounts", AccountController, only: [:index, :show, :create]
+    get "/accounts/:id/transactions", AccountController, :transactions
     post "/accounts/:id/deposit", AccountController, :deposit
     post "/accounts/:id/withdraw", AccountController, :withdraw
     post "/accounts/:id/transfer", AccountController, :transfer

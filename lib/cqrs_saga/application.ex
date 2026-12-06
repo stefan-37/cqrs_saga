@@ -2,6 +2,7 @@ defmodule CqrsSaga.Application do
   # See https://elixir.hexdocs.pm/Application.html
   # for more information on OTP Applications
   @moduledoc false
+  alias CqrsSaga.Accounts.Projectors.TransactionLedger
   alias CqrsSaga.Accounts.Projectors.TransferOverview
   alias CqrsSaga.Accounts.ProcessManagers.TransferMoney
   alias CqrsSaga.Accounts.Projectors.AccountOverview
@@ -12,7 +13,7 @@ defmodule CqrsSaga.Application do
   def start(_type, _args) do
     projectors =
       if Application.get_env(:cqrs_saga, :start_projectors, true) do
-        [AccountOverview, TransferOverview]
+        [AccountOverview, TransferOverview, TransactionLedger]
       else
         []
       end

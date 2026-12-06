@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.Projections.Reset do
   use Mix.Task
 
-  alias CqrsSaga.Accounts.Projectors.{AccountOverview, TransferOverview}
+  alias CqrsSaga.Accounts.Projectors.{AccountOverview, TransactionLedger, TransferOverview}
 
   @shortdoc "Reset read model projections so they replay on next start"
 
@@ -12,7 +12,8 @@ defmodule Mix.Tasks.Projections.Reset do
 
     for {mod, name} <- [
           {AccountOverview, "Accounts.Projectors.AccountOverview"},
-          {TransferOverview, "Accounts.Projectors.TransferOverview"}
+          {TransferOverview, "Accounts.Projectors.TransferOverview"},
+          {TransactionLedger, "Accounts.Projectors.TransactionLedger"}
         ] do
       :ok = mod.before_reset()
       Commanded.EventStore.delete_subscription(CqrsSaga.App, :all, name)
