@@ -37,6 +37,14 @@ defmodule CqrsSaga.Accounts do
     Repo.all(TransferOverview)
   end
 
+  def data do
+    Dataloader.Ecto.new(Repo, query: &query/2)
+  end
+
+  def query(queryable, _params) do
+    queryable
+  end
+
   @doc """
   Gets a single user.
 

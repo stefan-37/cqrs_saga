@@ -62,7 +62,8 @@ defmodule CqrsSaga.MixProject do
       {:commanded_ecto_projections, "~> 1.4"},
       {:redix, "~> 1.1"},
       {:absinthe, "~> 1.7", override: true},
-      {:absinthe_plug, "~> 1.5"}
+      {:absinthe_plug, "~> 1.5"},
+      {:dataloader, "~> 1.0.7"}
     ]
   end
 

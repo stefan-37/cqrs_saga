@@ -11,6 +11,12 @@ defmodule CqrsSaga.Accounts.Projections.AccountOverview do
 
     belongs_to :user, CqrsSaga.Accounts.User
 
+    has_many :sent_transfers, CqrsSaga.Accounts.Projections.TransferOverview,
+      foreign_key: :from_account_id
+
+    has_many :received_transfers, CqrsSaga.Accounts.Projections.TransferOverview,
+      foreign_key: :to_account_id
+
     timestamps(type: :utc_datetime)
   end
 end

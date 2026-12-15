@@ -10,6 +10,14 @@ defmodule CqrsSaga.Accounts.Projections.TransferOverview do
     field :to_account_id, :binary_id
     field :webhook_url, :string
 
+    belongs_to :to_account, CqrsSaga.Accounts.Projections.AccountOverview,
+      foreign_key: :to_account_id,
+      define_field: false
+
+    belongs_to :from_account, CqrsSaga.Accounts.Projections.AccountOverview,
+      foreign_key: :from_account_id,
+      define_field: false
+
     timestamps(type: :utc_datetime)
   end
 end
