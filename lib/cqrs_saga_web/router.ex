@@ -33,6 +33,10 @@ defmodule CqrsSagaWeb.Router do
     resources "/transfers", TransferController, only: [:index, :show]
   end
 
+  scope "/api" do
+    forward "/graphql", Absinthe.Plug, schema: CqrsSagaWeb.Schema
+  end
+
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:cqrs_saga, :dev_routes) do
     # If you want to use the LiveDashboard in production, you should put
@@ -47,6 +51,12 @@ defmodule CqrsSagaWeb.Router do
 
       live_dashboard "/dashboard", metrics: CqrsSagaWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
+    end
+
+    scope "/dev" do
+      forward "/graphiql", Absinthe.Plug.GraphiQL,
+        schema: CqrsSagaWeb.Schema,
+        interface: :playground
     end
   end
 end

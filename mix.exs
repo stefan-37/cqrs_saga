@@ -60,7 +60,9 @@ defmodule CqrsSaga.MixProject do
       {:commanded, "~> 1.4"},
       {:commanded_eventstore_adapter, "~> 1.4"},
       {:commanded_ecto_projections, "~> 1.4"},
-      {:redix, "~> 1.1"}
+      {:redix, "~> 1.1"},
+      {:absinthe, "~> 1.7", override: true},
+      {:absinthe_plug, "~> 1.5"}
     ]
   end
 
