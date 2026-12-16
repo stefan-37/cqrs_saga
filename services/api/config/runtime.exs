@@ -43,6 +43,20 @@ config :ueberauth, Ueberauth.Strategy.Google.OAuth,
   client_secret: System.get_env("GOOGLE_CLIENT_SECRET")
 
 if config_env() == :dev do
+  if pg_host = System.get_env("PG_HOST") do
+    config :cqrs_saga, CqrsSaga.Repo, hostname: pg_host
+    config :cqrs_saga, CqrsSaga.EventStore, hostname: pg_host
+  end
+
+  if redis_url = System.get_env("REDIS_URL") do
+    config :cqrs_saga, :redis_url, redis_url
+  end
+
+  if System.get_env("PHX_BIND_ALL") == "true" do
+    config :cqrs_saga, CqrsSagaWeb.Endpoint,
+      http: [ip: {0, 0, 0, 0}, port: String.to_integer(System.get_env("PORT", "4000"))]
+  end
+
   # Reload browser tabs when matching files change.
   config :cqrs_saga, CqrsSagaWeb.Endpoint,
     live_reload: [

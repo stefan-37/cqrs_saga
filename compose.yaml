@@ -36,6 +36,35 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+  api:
+    build: ./services/api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PG_HOST: pg
+      REDIS_URL: redis://redis:6379
+      PHX_BIND_ALL: "true"
+      PORT: "4000"
+    ports:
+      - "4000:4000"
+    depends_on:
+      pg:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  redisinsight:
+    image: redis/redisinsight:latest
+    restart: unless-stopped
+    ports:
+      - "5540:5540"
+    volumes:
+      - redisinsight_data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
 
 volumes:
   pg_data:
+  redisinsight_data:
