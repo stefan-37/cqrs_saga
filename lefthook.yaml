@@ -1,20 +1,26 @@
 pre-commit:
   commands:
     format:
+      root: services/api/
       glob: "*.{ex,exs,heex}"
       run: mix format --check-formatted {staged_files}
     compile:
+      root: services/api/
       glob: "*.{ex,exs,heex}"
       run: mix compile --warnings-as-errors
     unused-deps:
+      root: services/api/
       glob: "{mix.exs,mix.lock}"
       run: mix deps.unlock --check-unused
 
 pre-push:
   commands:
     format:
+      root: services/api/
       run: mix format --check-formatted
     compile:
+      root: services/api/
       run: mix compile --warnings-as-errors
     test:
+      root: services/api/
       run: mix test

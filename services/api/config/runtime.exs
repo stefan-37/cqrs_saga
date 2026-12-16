@@ -23,14 +23,18 @@ end
 config :cqrs_saga, CqrsSagaWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
-if config_env() == :dev and File.exists?(".env") do
-  for line <- File.stream!(".env"),
-      line = String.trim(line),
-      line != "" and not String.starts_with?(line, "#"),
-      [key, value] <- [String.split(line, "=", parts: 2)] do
-    key = String.trim(key)
-    value = value |> String.trim() |> String.trim("\"") |> String.trim("'")
-    System.put_env(key, value)
+if config_env() == :dev do
+  env_file = Enum.find([".env", "../../.env"], &File.exists?/1)
+
+  if env_file do
+    for line <- File.stream!(env_file),
+        line = String.trim(line),
+        line != "" and not String.starts_with?(line, "#"),
+        [key, value] <- [String.split(line, "=", parts: 2)] do
+      key = String.trim(key)
+      value = value |> String.trim() |> String.trim("\"") |> String.trim("'")
+      System.put_env(key, value)
+    end
   end
 end
 
