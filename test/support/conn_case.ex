@@ -35,4 +35,18 @@ defmodule CqrsSagaWeb.ConnCase do
     CqrsSaga.DataCase.setup_sandbox(tags)
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
+
+  def register_and_log_in_user(%{conn: conn}) do
+    user =
+      CqrsSaga.AccountsFixtures.user_fixture(%{
+        email: "auth-#{System.unique_integer([:positive])}@example.com"
+      })
+
+    %{conn: log_in_user(conn, user), auth_user: user}
+  end
+
+  def log_in_user(conn, user) do
+    token = Phoenix.Token.sign(CqrsSagaWeb.Endpoint, "user auth", user.id)
+    Plug.Conn.put_req_header(conn, "authorization", "Bearer #{token}")
+  end
 end

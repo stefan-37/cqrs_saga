@@ -16,18 +16,30 @@ defmodule CqrsSagaWeb.UserControllerTest do
   }
   @invalid_attrs %{name: nil, email: nil, password_digest: nil}
 
+  setup [:register_and_log_in_user]
+
   setup %{conn: conn} do
     {:ok, conn: put_req_header(conn, "accept", "application/json")}
   end
 
   describe "index" do
-    test "lists all users", %{conn: conn} do
+    test "lists all users", %{conn: conn, auth_user: auth_user} do
       conn = get(conn, ~p"/api/users")
-      assert json_response(conn, 200)["data"] == []
+      assert [%{"id" => id}] = json_response(conn, 200)["data"]
+      assert id == auth_user.id
     end
   end
 
   describe "create user" do
+    test "allows creating a user without authentication" do
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> post(~p"/api/users", user: @create_attrs)
+
+      assert %{"id" => _id, "email" => "some email"} = json_response(conn, 201)["data"]
+    end
+
     test "renders user when data is valid", %{conn: conn} do
       conn = post(conn, ~p"/api/users", user: @create_attrs)
       assert %{"id" => id} = json_response(conn, 201)["data"]

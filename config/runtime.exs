@@ -23,6 +23,21 @@ end
 config :cqrs_saga, CqrsSagaWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+if config_env() == :dev and File.exists?(".env") do
+  for line <- File.stream!(".env"),
+      line = String.trim(line),
+      line != "" and not String.starts_with?(line, "#"),
+      [key, value] <- [String.split(line, "=", parts: 2)] do
+    key = String.trim(key)
+    value = value |> String.trim() |> String.trim("\"") |> String.trim("'")
+    System.put_env(key, value)
+  end
+end
+
+config :ueberauth, Ueberauth.Strategy.Google.OAuth,
+  client_id: System.get_env("GOOGLE_CLIENT_ID"),
+  client_secret: System.get_env("GOOGLE_CLIENT_SECRET")
+
 if config_env() == :dev do
   # Reload browser tabs when matching files change.
   config :cqrs_saga, CqrsSagaWeb.Endpoint,

@@ -60,6 +60,22 @@ defmodule CqrsSaga.Accounts do
     Repo.get!(User, id)
   end
 
+  def get_user(id) do
+    Repo.get(User, id)
+  end
+
+  def get_or_create_user(%{email: email, name: name}) do
+    case Repo.get_by(User, email: email) do
+      nil ->
+        %User{}
+        |> User.oauth_changeset(%{email: email, name: name})
+        |> Repo.insert()
+
+      user ->
+        {:ok, user}
+    end
+  end
+
   def get_account_overview(id) do
     Repo.get(AccountOverview, id)
   end

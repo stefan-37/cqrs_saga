@@ -3,6 +3,8 @@ defmodule CqrsSagaWeb.AccountControllerTest do
 
   alias CqrsSaga.Idempotency
 
+  setup [:register_and_log_in_user]
+
   setup %{conn: conn} do
     from_id = Ecto.UUID.generate()
     to_id = Ecto.UUID.generate()
@@ -17,6 +19,17 @@ defmodule CqrsSagaWeb.AccountControllerTest do
      from_id: from_id,
      to_id: to_id,
      key: key}
+  end
+
+  describe "authentication" do
+    test "returns 401 when unauthenticated" do
+      conn =
+        build_conn()
+        |> put_req_header("accept", "application/json")
+        |> get(~p"/api/accounts")
+
+      assert %{"error" => "Unauthorized"} = json_response(conn, 401)
+    end
   end
 
   describe "POST /api/accounts/:id/transfer idempotency" do

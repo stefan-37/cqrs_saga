@@ -14,17 +14,28 @@ defmodule CqrsSagaWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :api_auth do
+    plug CqrsSagaWeb.Plugs.RequireAuth
+  end
+
   scope "/", CqrsSagaWeb do
     pipe_through :browser
 
     get "/", PageController, :home
   end
 
-  # Other scopes may use custom stacks.
+  # Public API routes
   scope "/api", CqrsSagaWeb do
     pipe_through :api
 
-    resources "/users", UserController, except: [:new, :edit]
+    resources "/users", UserController, only: [:create]
+  end
+
+  # Protected API routes
+  scope "/api", CqrsSagaWeb do
+    pipe_through [:api, :api_auth]
+
+    resources "/users", UserController, except: [:new, :edit, :create]
     resources "/accounts", AccountController, only: [:index, :show, :create]
     get "/accounts/:id/transactions", AccountController, :transactions
     post "/accounts/:id/deposit", AccountController, :deposit
@@ -34,7 +45,16 @@ defmodule CqrsSagaWeb.Router do
   end
 
   scope "/api" do
+    pipe_through [:api, :api_auth]
+
     forward "/graphql", Absinthe.Plug, schema: CqrsSagaWeb.Schema
+  end
+
+  scope "/auth" do
+    pipe_through :browser
+
+    get "/google", CqrsSagaWeb.Auth.AuthController, :request
+    get "/google/callback", CqrsSagaWeb.Auth.AuthController, :callback
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

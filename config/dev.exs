@@ -59,6 +59,9 @@ config :cqrs_saga, CqrsSagaWeb.Endpoint,
 # Enable dev routes for dashboard and mailbox
 config :cqrs_saga, dev_routes: true
 
+# Set to false to bypass authentication on /api routes during local development
+config :cqrs_saga, :require_auth, false
+
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"
 

@@ -63,7 +63,8 @@ defmodule CqrsSaga.MixProject do
       {:redix, "~> 1.1"},
       {:absinthe, "~> 1.7", override: true},
       {:absinthe_plug, "~> 1.5"},
-      {:dataloader, "~> 1.0.7"}
+      {:dataloader, "~> 1.0.7"},
+      {:ueberauth_google, "~> 0.10"}
     ]
   end
 

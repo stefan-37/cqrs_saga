@@ -37,6 +37,11 @@ config :cqrs_saga, CqrsSagaWeb.Endpoint,
   pubsub_server: CqrsSaga.PubSub,
   live_view: [signing_salt: "2rEoTFTt"]
 
+config :ueberauth, Ueberauth,
+  providers: [
+    google: {Ueberauth.Strategy.Google, [default_scope: "email profile"]}
+  ]
+
 # Configure the mailer
 #
 # By default it uses the "Local" adapter which stores the emails

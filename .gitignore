@@ -26,3 +26,4 @@ erl_crash.dump
 cqrs_saga-*.tar
 
 .zed
+.env
