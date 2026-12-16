@@ -29,4 +29,13 @@ defmodule CqrsSagaWeb.Schema do
       resolve(&Resolvers.Accounts.get_account/3)
     end
   end
+
+  mutation do
+    @desc "create an account"
+    field :create_account, type: :id do
+      arg(:initial_balance, :integer, default_value: 0)
+
+      resolve(&Resolvers.Accounts.create_account/3)
+    end
+  end
 end
