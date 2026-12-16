@@ -25,6 +25,17 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  webhooks:
+    build: ./services/webhooks
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: redis:6379
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
 
 volumes:
   pg_data:

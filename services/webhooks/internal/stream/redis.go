@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"maps"
 	"os"
 	"strings"
 	"time"
@@ -12,8 +13,9 @@ import (
 )
 
 const (
-	streamName = "webhooks:events"
-	groupName  = "webhooks-workers"
+	streamName    = "webhooks:events"
+	dlqStreamName = "webhooks:dlq"
+	groupName     = "webhooks-workers"
 )
 
 func NewRedisClient(ctx context.Context) (*redis.Client, error) {
@@ -76,11 +78,28 @@ func ReadStream(ctx context.Context, client *redis.Client) error {
 
 		for _, s := range streams {
 			for _, msg := range s.Messages {
-				slog.Info("got webhook", "id", msg.ID, "values", msg.Values)
-				if err := client.XAck(ctx, streamName, groupName, msg.ID).Err(); err != nil {
-					slog.Error("failed to ack", "id", msg.ID, "err", err)
-				}
+				handleMessage(ctx, client, msg)
 			}
 		}
+	}
+}
+
+func moveToDLQ(ctx context.Context, client *redis.Client, msg redis.XMessage, deliveryErr error) {
+	values := make(map[string]any, len(msg.Values)+2)
+	maps.Copy(values, msg.Values)
+	values["original_id"] = msg.ID
+	values["error"] = deliveryErr.Error()
+
+	if err := client.XAdd(ctx, &redis.XAddArgs{
+		Stream: dlqStreamName,
+		Values: values,
+	}).Err(); err != nil {
+		slog.Error("failed to push to dlq", "id", msg.ID, "err", err)
+	}
+}
+
+func ack(ctx context.Context, client *redis.Client, id string) {
+	if err := client.XAck(ctx, streamName, groupName, id).Err(); err != nil {
+		slog.Error("failed to ack", "id", id, "err", err)
 	}
 }

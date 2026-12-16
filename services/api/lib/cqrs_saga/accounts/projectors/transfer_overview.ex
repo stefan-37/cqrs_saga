@@ -56,23 +56,21 @@ defmodule CqrsSaga.Accounts.Projectors.TransferOverview do
         transfer_overview: {1, [%TransferOverview{webhook_url: url}]}
       })
       when is_binary(tx_id) and is_binary(url) do
-    notify_webhook(url, metadata, tx_id)
+    notify_webhook(url, metadata, tx_id, :completed)
   end
 
   def after_update(%TransferFailed{transfer_id: tx_id}, metadata, %{
         transfer_overview: {1, [%TransferOverview{webhook_url: url}]}
       })
       when is_binary(tx_id) and is_binary(url) do
-    notify_webhook(url, metadata, tx_id)
+    notify_webhook(url, metadata, tx_id, :failed)
   end
 
   def after_update(_event, _metadata, _changes), do: :ok
 
-  defp notify_webhook(url, %{created_at: created_at}, tx_id) do
+  defp notify_webhook(url, %{created_at: created_at}, tx_id, status) do
     if DateTime.diff(DateTime.utc_now(), created_at, :second) < 60 do
-      Task.Supervisor.start_child(CqrsSaga.TaskSupervisor, fn ->
-        Req.post(url, json: %{transaction_id: tx_id, status_url: "/api/transfers/#{tx_id}"})
-      end)
+      CqrsSaga.Webhooks.enqueue(url, tx_id, status)
     end
 
     :ok
